@@ -1,11 +1,12 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 const { config } = require("./config");
 const logger = require("./config/logger");
 
-// const authRoutes = require("./routes/auth.route");
+const authRoutes = require("./routes/authRoute");
 // const userRoutes = require("./routes/user.route");
 
 const { corsMiddleware } = require("./middlewares/cors.middleware");
@@ -25,6 +26,7 @@ app.use(
 app.use(reqLogger);
 app.use(express.json());
 app.use(cookieParser());
+app.use("/api/v1/auth", authRoutes);
 // app.use("/auth", authRoutes);
 // app.use("/user", userRoutes);
 
