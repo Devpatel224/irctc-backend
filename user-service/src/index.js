@@ -12,6 +12,7 @@ const authRoutes = require("./routes/authRoute");
 const { corsMiddleware } = require("./middlewares/cors.middleware");
 const errorHandler = require("./middlewares/error.middleware");
 const { reqLogger } = require("./middlewares/req.middleware");
+const { disConnectProducer } = require("./config/kafka");
 // const { disconnectProducer } = require("./config/kafka");
 
 const app = express();
@@ -54,7 +55,7 @@ const startServer = async () => {
       logger.info("Shutting down gracefully...");
 
       server.close(async () => {
-        await disconnectProducer();
+        await disConnectProducer();
         logger.info("Server closed");
         process.exit(0);
       });

@@ -18,6 +18,8 @@ const {
 } = require("../utils/auth");
 const { config } = require("../config");
 const { redis } = require("../config/redis");
+const notificationProducer = require("../kafka/producer/notification.producer");
+const logger = require("../config/logger");
 
 const sendOtp = async ({ firstName, lastName, email, password }) => {
   if (!email) {
@@ -36,8 +38,10 @@ const sendOtp = async ({ firstName, lastName, email, password }) => {
   const meta = { firstName, lastName, email, hashedPassword };
   const { otp, otpSessionId } = await generateAndStoreOtp(meta);
 
-  const emailResult = await sendOtpEmail(email, otp);
-  return { otpSessionId, otp, emailResult };
+  // const emailResult = await sendOtpEmail(email, otp);
+  await notificationProducer.sendOtpEmail(email, otp, config.OTP_TTL / 60);
+  logger.info(`OTP Email Queued for : ${email}`);
+  return { otpSessionId, otp };
 };
 
 const verifyOtp = async (otpSessionId, otp) => {
@@ -54,11 +58,12 @@ const verifyOtp = async (otpSessionId, otp) => {
       password: meta.hashedPassword,
       emailVerified: true,
     },
-  });
+  }); 
 
-  await verifyOtpEmail(meta);
-
-  return user;
+  // await verifyOtpEmail(meta);
+  await notificationProducer.sendWelcomeEmail(user.email, user.firstName);
+  const { password, ...safeUser } = user;
+  return safeUser;
 };
 
 const login = async (email, password, deviceId) => {

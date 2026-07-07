@@ -54,12 +54,12 @@ exports.verifyOtp = asyncHandler(async (req, res) => {
     throw new BadRequestError("OTP and otpSession is Missing");
   }
 
-  const user = await authService.verifyOtp(otpSessionId, otp);
+  const safeUser = await authService.verifyOtp(otpSessionId, otp);
 
   return res.status(201).json({
     success: true,
     message: "User created successfully",
-    data: user,
+    data: safeUser,
   });
 });
 
